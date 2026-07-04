@@ -47,6 +47,9 @@ def create_app(config_class=Config):
     SimulationRunner.register_cleanup()
     if should_log_startup:
         logger.info("已注册模拟进程清理函数")
+
+    from .utils.zep_retry import install as install_zep_retry
+    install_zep_retry()
     
     # 请求日志中间件
     @app.before_request

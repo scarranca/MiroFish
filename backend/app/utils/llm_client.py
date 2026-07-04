@@ -11,6 +11,15 @@ from openai import OpenAI
 from ..config import Config
 
 
+def json_response_format(base_url: Optional[str]) -> Optional[Dict[str, Any]]:
+    # Anthropic's OpenAI-compat endpoint rejects {type: json_object} and only accepts
+    # a fully-specified strict json_schema, which doesn't fit our flexible callsites.
+    # Fall back to prompt-driven JSON; chat_json strips fences and parses.
+    if base_url and "api.anthropic.com" in base_url:
+        return None
+    return {"type": "json_object"}
+
+
 class LLMClient:
     """LLM客户端"""
     
@@ -88,7 +97,7 @@ class LLMClient:
             messages=messages,
             temperature=temperature,
             max_tokens=max_tokens,
-            response_format={"type": "json_object"}
+            response_format=json_response_format(self.base_url)
         )
         # 清理markdown代码块标记
         cleaned_response = response.strip()
